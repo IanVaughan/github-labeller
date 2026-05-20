@@ -1,5 +1,6 @@
 const express = require("express");
 const { Octokit } = require("@octokit/rest");
+const labelConfig = require("./labels.json");
 
 const app = express();
 const octokit = new Octokit({ auth: process.env.GITHUB_TOKEN });
@@ -45,19 +46,13 @@ app.get("/label", async (req, res) => {
   }
 
   try {
-    switch (status) {
-      case "testing":
-        await addLabel(owner, repoName, prNumber, "qa/testing");
-        await removeLabel(owner, repoName, prNumber, "qa/failed");
-        break;
-      case "ready":
-        await removeLabel(owner, repoName, prNumber, "qa/testing");
-        await addLabel(owner, repoName, prNumber, "qa/passed");
-        break;
-      default:
-        await removeLabel(owner, repoName, prNumber, "qa/testing");
-        await addLabel(owner, repoName, prNumber, "qa/failed");
-        break;
+    const mapping = labelConfig[status] || { add: [], remove: [] };
+
+    for (const label of mapping.add || []) {
+      await addLabel(owner, repoName, prNumber, label);
+    }
+    for (const label of mapping.remove || []) {
+      await removeLabel(owner, repoName, prNumber, label);
     }
 
     res.json({ ok: true, repo, pr: prNumber, status });

@@ -1,0 +1,14 @@
+{
+  "testing": {
+    "add": ["qa/testing"],
+    "remove": ["qa/failed"]
+  },
+  "ready": {
+    "add": ["qa/passed"],
+    "remove": ["qa/testing"]
+  },
+  "failed": {
+    "add": ["qa/failed"],
+    "remove": ["qa/testing"]
+  }
+}
